@@ -48,15 +48,7 @@ systemctl restart apache2
 . ${ScriptHome}/utility/installMunin.sh
 
 ## PhpMyAdmin
-# Note: as of 8.0.13 this can become a csv of addresses such as: 127.0.0.1,::1,dev.cyclestreets.net
-# Unless already setup
-mysqldcnfFile=/etc/mysql/mysql.conf.d/mysqld.cnf
-if [ -r $mysqldcnfFile ] && ! cat $mysqldcnfFile | grep "^#bind-address" > /dev/null 2>&1
-then
-    # Comment out to allow access from anywhere and restart mysql
-    sed -i '/^bind-address/s/^/#/' $mysqldcnfFile
-    systemctl restart mysql
-fi
+# Remote access to MySQL from the dev machine is configured by the website installation, see bind-address.
 
 # Allow specific access to mysql from the dev machine
 if [ -n "${devHostname}" ]; then

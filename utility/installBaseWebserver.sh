@@ -284,24 +284,21 @@ if [ ! -e ${zzBindAddressCnfFile} ]; then
     # Narrative
     echo "#	Configure MySQL to allow remote connections"
 
-    # Create the file
+    # Create and own the file
     touch ${zzBindAddressCnfFile}
-
-    # Own by the user
     chown ${username}:${rollout} ${zzBindAddressCnfFile}
 
     # Write config
     cat > ${zzBindAddressCnfFile} << EOF
 [mysqld]
 # Allow remote connections
-bind-address = 0.0.0.0
+bind-address=*
 EOF
 
     # Restart mysql
     systemctl restart mysql
 
 fi
-
 
 # Setup a ~/.my*.cnf file to allow the CycleStreets user to run mysql commands as the superuser without supplying a password.
 # !! This is really for developer convenience - and so should move to their personal setup.

@@ -172,10 +172,8 @@ echo mysql-server mysql-server/root_password_again password ${mysqlRootPassword}
 $packageInstall mysql-server mysql-client
 
 # Allow administrative access to this new server from central PhpMyAdmin installation
+# Note: the mysql variable bind-address is configured to allow remote access later in this file.
 if [ -n "${phpmyadminMachine}" -a -n "{$mysqlRootPassword}" ] ; then
-    # Note: it is also necessary to comment out the line: bind-address = 127.0.0.1
-    # on the target machine at /etc/mysql/mysql.conf.d/mysqld.cnf
-
     mysql -u root -p${mysqlRootPassword} -e "DROP USER IF EXISTS 'root'@'${phpmyadminMachine}';"
     mysql -u root -p${mysqlRootPassword} -e "CREATE USER 'root'@'${phpmyadminMachine}' IDENTIFIED BY '${mysqlRootPassword}';"
     mysql -u root -p${mysqlRootPassword} -e "GRANT ALL PRIVILEGES ON *.* TO 'root'@'${phpmyadminMachine}' WITH GRANT OPTION;"
@@ -228,18 +226,28 @@ $packageInstall php php-xml php-gd php-cli php-mysql libapache2-mod-php php-mbst
 # Composer (for PHP)
 $packageInstall composer
 
-# Create a .cnf file which sets up MySQL configuration
-#!# Legacy filename
+
+# Ubuntu MySQL configuration
+# The MySQL database server configuration file:
+#	/etc/mysql/mysql.cnf
+# loads *.cnf files from the following folders in this order:
+# 1. /etc/mysql/conf.d/
+# 2. /etc/mysql/mysql.conf.d/
+#
+# The fles are loaded by the directive: !includedir which has, according to:
+# https://dev.mysql.com/doc/refman/8.4/en/option-files.html
+#   "MySQL makes no guarantee about the order in which option files in the directory are read."
+# However they are probably loaded in alphabetical order.
+
+# Configure MySQL
 mysqlCnfFile=/etc/mysql/conf.d/cyclestreets.cnf
 if [ ! -e ${mysqlCnfFile} ]; then
 
     # Narrative
     echo "#	Configure MySQL"
 
-    # Create the file
+    # Create and own the file
     touch ${mysqlCnfFile}
-
-    # Own by the user
     chown ${username}:${rollout} ${mysqlCnfFile}
 
     # Write config
@@ -266,6 +274,34 @@ EOF
     systemctl restart mysql
 
 fi
+
+# Configure MySQL to allow remote connections.
+# The variable bind-address is initialized in: /etc/mysql/mysql.conf.d/mysqld.cnf
+# To override create a file intended to be loaded after that.
+zzBindAddressCnfFile=/etc/mysql/mysql.conf.d/zz-bind-address.cnf
+if [ ! -e ${zzBindAddressCnfFile} ]; then
+
+    # Narrative
+    echo "#	Configure MySQL to allow remote connections"
+
+    # Create the file
+    touch ${zzBindAddressCnfFile}
+
+    # Own by the user
+    chown ${username}:${rollout} ${zzBindAddressCnfFile}
+
+    # Write config
+    cat > ${zzBindAddressCnfFile} << EOF
+[mysqld]
+# Allow remote connections
+bind-address = 0.0.0.0
+EOF
+
+    # Restart mysql
+    systemctl restart mysql
+
+fi
+
 
 # Setup a ~/.my*.cnf file to allow the CycleStreets user to run mysql commands as the superuser without supplying a password.
 # !! This is really for developer convenience - and so should move to their personal setup.

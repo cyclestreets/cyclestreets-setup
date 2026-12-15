@@ -137,11 +137,8 @@ superMysql="mysql --defaults-extra-file=${mySuperCredFile} -hlocalhost"
 # Check the supplied argument
 if [ "$1" = 'oldest' -o "$1" = 'newest' ]
 then
-    # Find the oldest edition not including the null edition, or the modify graph edition
-    selector="from INFORMATION_SCHEMA.SCHEMATA where SCHEMA_NAME not in ('routing000000', 'routing220000') and SCHEMA_NAME LIKE 'routing%'"
-
     # Count the number of routing editions
-    numEditions=$(${superMysql} -s cyclestreets<<<"select count(*) ${selector};")
+    numEditions=$(${superMysql} -s cyclestreets<<<"select getNumberRoutingDbs();")
 
     # Check that there enough existing routing editions - to avoid removing the most recent ones
     if [ -z "${numEditions}" -o "${numEditions}" -le ${keepEditions} ]
@@ -151,11 +148,11 @@ then
 	exit 0
     fi
 
-    # Select sort order
-    [[ "$1" = 'oldest' ]] && sort='asc' || sort='desc'
+    # Select helper function
+    [[ "$1" = 'oldest' ]] && helperFn='getOldestRoutingDb' || helperFn='getLatestRoutingDb'
 
     # Determine oldest edition not including the null edition (the -s suppresses the tabular output)
-    removeEdition=$(${superMysql} -s cyclestreets<<<"SELECT SCHEMA_NAME ${selector} order by SCHEMA_NAME ${sort} limit 1;")
+    removeEdition=$(${superMysql} -s cyclestreets<<<"select ${helperFn}();")
 
 else
 

@@ -179,16 +179,12 @@ fi
 # Create if not exists
 vecho "#\t	Record date of latest build"
 
-# Get latest routing database based on remove-routing-edition.sh
-# Find editions not including the null edition, or the modify graph edition
-selector="from INFORMATION_SCHEMA.SCHEMATA where SCHEMA_NAME not in ('routing000000', 'routing220000') and SCHEMA_NAME LIKE 'routing%'"
-
 # Useful binding
 # The defaults-extra-file is a positional argument which must come first.
 superMysql="mysql --defaults-extra-file=${mySuperCredFile} -hlocalhost"
 
 # Determine newest edition not including the null edition (the -s suppresses the tabular output)
-latestEdition=$(${superMysql} -s cyclestreets<<<"SELECT SCHEMA_NAME ${selector} order by SCHEMA_NAME desc limit 1;")
+latestEdition=$(${superMysql} -s cyclestreets<<<"select getLatestRoutingDb();")
 
 # Check the format is routingYYMMDD
 if [[ ! "$latestEdition" =~ routing([0-9]{6}) ]]; then

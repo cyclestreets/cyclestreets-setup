@@ -219,7 +219,7 @@ else
 
 	# Abandon unless a restart is forced
 	if [ -z "${forceRestart}" ]; then
-	    echo "#	Force a restart by setting the -f option, or using: sudo /bin/systemctl restart cyclestreets@${editionPort}"
+	    echo "#	Force a restart by setting the -f option, or using: sudo ${ScriptHome}/utility/controlCycleStreets.sh restart ${editionPort}"
 	    exit 0
 	fi
     fi
@@ -320,11 +320,8 @@ fi
 rm -f ${websitesContentFolder}/data/tempgenerated/*.ridingSurfaceCache.php
 rm -f ${websitesContentFolder}/data/tempgenerated/*.routingFactorCache.php
 
-# Cycle routing restart command (should match passwordless sudo entry)
-routingServiceRestart="/bin/systemctl restart cyclestreets@${editionPort}"
-
-# Restart the routing service
-sudo ${routingServiceRestart}
+# Restart the routing service (should match passwordless sudo entry)
+sudo ${ScriptHome}/utility/controlCycleStreets.sh restart ${editionPort}
 
 # Check the local routing service is currently serving (if it is not it will generate an error forcing this script to stop)
 localRoutingStatus=$(cat ${websitesLogsFolder}/pythonAstarPort${editionPort}_status.log)

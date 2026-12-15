@@ -34,16 +34,12 @@ chmod 0600 /etc/cron.d/cyclestreets-update
 csSudoers=/etc/sudoers.d/cyclestreets
 if [ -n "${csSudoers}" -a ! -e "${csSudoers}" ]; then
 
-    # Create file that provides passwordless sudo access to the routing service - which needs root access to control running service
+    # Create file that provides passwordless sudo access to several commands
     # A number of other passwordless options are also included when operating in a variety of roles such as doing imports or running backup / restores.
 	# For guidance on this syntax, search for 'command name' in: man sudoers
-	# A wildcard * is used at the end to match any service name beginning with 'cyclestreets', e.g. cyclestreets@8998
     cat > ${csSudoers} << EOF
-# Permit cyclestreets user to control the routing services without a password
-cyclestreets ALL = (root) NOPASSWD: /bin/systemctl status cyclestreets*
-cyclestreets ALL = (root) NOPASSWD: /bin/systemctl start cyclestreets*
-cyclestreets ALL = (root) NOPASSWD: /bin/systemctl stop cyclestreets*
-cyclestreets ALL = (root) NOPASSWD: /bin/systemctl restart cyclestreets*
+# Permit cyclestreets user to control the routing services without a password using this wrapper script to systemctl
+cyclestreets ALL = (root) NOPASSWD: /opt/cyclestreets-setup/utility/controlCycleStreets.sh
 
 # Permits restoration of routingDb using fast load data followed by index build
 cyclestreets ALL = (root) NOPASSWD: /bin/mysqladmin
@@ -57,6 +53,8 @@ cyclestreets ALL = (root) NOPASSWD: /bin/systemctl restart mysql
 cyclestreets ALL = (root) NOPASSWD: /opt/cyclestreets-setup/utility/chownPhotomapWwwdata.sh
 # Passwordless sudo to remove coverage files at the start of an import run
 cyclestreets ALL = (root) NOPASSWD: /opt/cyclestreets-setup/utility/removeCoverageCSV.sh
+
+# End of file
 EOF
 
     # Make it read only

@@ -128,7 +128,7 @@ if [ -d ${importMachineEditions}/${likelyEdition} -o -L ${importMachineEditions}
     else
 		echo "#	Continuing due to force option"
 		# Stop default routing (available via passwordless sudo)
-		sudo /bin/systemctl stop cyclestreets@9000
+		sudo ${ScriptHome}/utility/controlCycleStreets.sh stop 9000
 		# Remove, keeping planet database
 		${ScriptHome}/live-deployment/remove-routing-edition.sh -s ${likelyEdition}
     fi
@@ -153,7 +153,7 @@ superMysql="mysql --defaults-extra-file=${mySuperCredFile} -hlocalhost"
 if [ -n "${stopRoutingDuringImport}" ]; then
 
     # Stop the routing service (using command that matches pattern setup in passwordless sudo)
-    sudo /bin/systemctl stop cyclestreets@9000
+	sudo ${ScriptHome}/utility/controlCycleStreets.sh stop 9000
 
     # Close the website
     ${superMysql} cyclestreets -e "update map_config set status = 'maintenance', journeyPlannerStatus = 'closed', notice = 'Building a new routing edition' where id = 1;";

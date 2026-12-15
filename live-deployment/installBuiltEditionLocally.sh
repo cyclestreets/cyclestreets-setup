@@ -156,7 +156,7 @@ if [ -d ${websitesContentFolder}/data/routing/${useEdition} ]; then
     echo "#		${websitesContentFolder}/data/routing/${useEdition}"
     echo "#	Very old advice not checked recently:"
     echo "#		... but note that may not be necessary if a new import has just updated that location:"
-    echo "#		sudo /bin/systemctl start cyclestreets@9000"
+    echo "#		sudo ${ScriptHome}/utility/controlCycleStreets.sh start 9000"
     echo "#		Then switch routing service use: ${ScriptHome}/live-deployment/switch-routing-edition.sh ${useEdition}"
     echo "#"
     echo "#	Carrying on regardless!"

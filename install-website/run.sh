@@ -73,7 +73,7 @@ DIR="$( cd -P "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 # Use this to remove the ../
 ScriptHome=$(readlink -f "${DIR}/..")
 
-# Change to the script's folder
+# Change to the script's parent folder
 cd ${ScriptHome}
 
 # Name of the credentials file
@@ -882,11 +882,11 @@ systemctl link ${websitesContentFolder}/routingengine/cyclestreets@.service
 set +e
 
 # Get the status
-localRoutingStatus=$(systemctl status cyclestreets@9000)
+localRoutingStatus=$(${ScriptHome}/utility/controlCycleStreets.sh status 9000)
 # If it is not running an error value (ie not zero) is returned
 if [ $? -ne 0 ]; then
     # Start the service (using command that matches pattern setup in passwordless sudo)
-    /bin/systemctl start cyclestreets@9000
+	${ScriptHome}/utility/controlCycleStreets.sh start 9000
     echo -e "\n# Follow the routing log using: tail -f ${websitesLogsFolder}/pythonAstarPort9000.log"
 fi
 # Restore abandon-on-error

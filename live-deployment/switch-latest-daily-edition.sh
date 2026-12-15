@@ -70,7 +70,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 # Use this to remove the ../
 ScriptHome=$(readlink -f "${DIR}/..")
 
-# Change to the script's folder
+# Change to the script's parent folder
 cd ${ScriptHome}
 
 # Name of the credentials file
@@ -216,16 +216,10 @@ else
     exit 1
 fi
 
-# Bind service names
-freshService=cyclestreets@${freshPort}
-staleService=cyclestreets@${stalePort}
 
-# Routing service commands (using command that matches pattern setup in passwordless sudo)
-freshRoutingServiceRestart="/bin/systemctl restart ${freshService}"
-staleRoutingServiceStop="/bin/systemctl stop ${staleService}"
 
-# Restart the routing service
-sudo ${freshRoutingServiceRestart}
+# Restart the routing service (using command that matches pattern setup in passwordless sudo)
+sudo ${ScriptHome}/utility/controlCycleStreets.sh restart ${freshPort}
 
 # Check the status
 freshStatusLog=${websitesLogsFolder}/pythonAstarPort${freshPort}_status.log
@@ -267,8 +261,8 @@ fi
 # Switch editions in the database
 ${superMysql} cyclestreets -e "call switchDailyEditions('${freshEdition}', '${freshRoutingUrl}', '${staleEdition}');";
 
-# Stop the stale service
-sudo ${staleRoutingServiceStop}
+# Stop the stale service (using command that matches pattern setup in passwordless sudo)
+sudo ${ScriptHome}/utility/controlCycleStreets.sh stop ${stalePort}
 
 
 # Photos en route index
